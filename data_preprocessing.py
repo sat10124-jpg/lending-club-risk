@@ -6,8 +6,8 @@ def preprocess_lending_data(file_path):
     df = pd.read_csv(file_path)
     
     # 1. Drop columns suggested by guidelines to simplify the model
-    cols_to_drop = ['id', 'earliest_cr_line', 'zip_code', 'issue_d']
-    df = df.drop(columns=cols_to_drop)
+    cols_to_drop = ['id', 'earliest_cr_line', 'zip_code']
+    df = df.drop(columns=cols_to_drop, errors='ignore')
     print(f" Dropped high-cardinality/unnecessary columns: {cols_to_drop}")
     
     # 2. Feature Engineering: FICO Average
@@ -16,7 +16,8 @@ def preprocess_lending_data(file_path):
     print(" Engineered 'fico_average' and dropped raw ranges.")
     
     # 3. Handle Missing Values: Delinq Months
-    # Create an indicator column before filling missing values
+    # Create an indicator of a recorded delinquency interval before filling missing values
+    # Missing data does not necessarily prove the borrower never had a delinquency.
     df['has_delinq_history'] = np.where(df['mths_since_last_delinq'].isnull(), 0, 1)
     # Fill missing values with a distinct placeholder (e.g., -1)
     df['mths_since_last_delinq'] = df['mths_since_last_delinq'].fillna(-1)
