@@ -19,7 +19,13 @@ This is a project I built for America on Tech (Tech 360) to look at credit risk 
 ### 2. Training & evaluation
 * The problem with a random split is that earlier and later loans can end up together. The revised script holds out the newest issue months by default; a stratified random split is still available for comparison.
 * I restrict the model to candidate origination-time features, fit the imputer, scaler and one-hot encoder on the training set, and use class-weighted logistic regression for the imbalance.
-* I report ROC AUC, average precision, precision and recall. The original score has not yet been reproduced with the revised pipeline. A larger coefficient does not demonstrate a causal effect.
+* I report ROC AUC, average precision, precision and recall. I reran the revised model on the original 933,160-row dataset. A larger coefficient does not demonstrate a causal effect.
+
+## Results of the updated model
+
+I trained on loans issued before May 2016 (738,052 rows) and tested on loans issued in May 2016 or later (195,108 rows). About 6.34% of the test loans had the early-default label. The revised model gave me a **0.696 ROC AUC** and **0.136 average precision**. At the default classification threshold, the precision for defaults was about 10% and recall was about 70%. The model catches many defaults, but it also incorrectly flags a lot of loans that did not default. This is why accuracy alone is not a good measure for this project.
+
+I ran this evaluation with scikit-learn 1.10.0. These results are from the chronological split, so they are not directly comparable to my original random-split score.
 
 ## How to run it
 
